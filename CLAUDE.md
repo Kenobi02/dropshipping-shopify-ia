@@ -53,6 +53,8 @@ existe `/model`.
 | Un filtro de clientes devuelve vacío | Comprueba el filtro: `country:` usa el nombre en inglés (`Canada`), no el código `CA` |
 | `python` no se reconoce | Python no está instalado. No es necesario: calcula con la fórmula de `references/precios.md` |
 | "Has alcanzado tu límite de uso" | Límite temporal del plan de Claude. Esperar y volver con "continúa" |
+| `marketCreate` falla con `MULTIPLE_CURRENCIES_NOT_SUPPORTED` ("La pasarela de pago de la tienda no admite activar más de una moneda") | La pasarela de pago del usuario solo admite una moneda. No se crea nada. Crear el mercado sin `currencySettings` (queda en la moneda de la tienda) y avisar de que la moneda local se activa cuando su pasarela lo permita |
+| Higgsfield: "Rate limit reached: max 4 concurrent job(s)" | Máximo 4 generaciones a la vez. No se envió ni cobró nada: esperar con `jobs_wait` a que termine la tanda y reenviar |
 
 3. Si el error no está en la tabla: investígalo, soluciónalo y AÑADE la fila a esta tabla.
 4. Si tras 2 intentos sigue atascado: sugiérele preguntar en la comunidad donde consiguió el kit,
