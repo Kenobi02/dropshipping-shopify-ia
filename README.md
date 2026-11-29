@@ -56,5 +56,8 @@ Más detalle paso a paso en [`EMPIEZA-AQUI.md`](EMPIEZA-AQUI.md).
 ## ¿Prefieres usarla como skill suelta?
 La carpeta `.claude/skills/dropshipping-shopify-ia/` es una skill completa. Si la subes a la app de Claude como skill (el menú puede variar según tu versión), funciona igual, pero sin el comando `/setup`: la propia skill te hace el cuestionario la primera vez.
 
+## Licencia
+MIT: puedes usar, copiar y modificar el kit libremente. Ver [`LICENSE`](LICENSE).
+
 ## Aviso
 Los precios y márgenes son estimaciones. No incluyen publicidad, devoluciones, impuestos ni la comisión real de tu pasarela. Tú eres responsable de revisar lo que publicas (textos, imágenes, marcas y normas de venta de tu país) y de las promociones que ofreces.
