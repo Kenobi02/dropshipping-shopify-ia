@@ -7,7 +7,7 @@ Objetivo: conocer el negocio del usuario y, si hace falta, **ayudarlo a crear su
 
 Si tu entorno tiene una herramienta de preguntas con opciones, úsala (máximo 4 preguntas por llamada; la opción «Otro» con texto libre suele añadirse sola). Si no, escribe las preguntas como lista numerada con las opciones en letras (a, b, c…). Tono: cercano, corto, sin tecnicismos.
 
-Antes de preguntar, si `preferencias-dropshipping.json` ya existe: **no repitas el cuestionario**. Muestra un resumen de 3 líneas y pregunta qué quiere hacer hoy (modo Manager).
+Antes de preguntar, si `workspace/preferencias-dropshipping.json` ya existe: **no repitas el cuestionario**. Muestra un resumen de 3 líneas y pregunta qué quiere hacer hoy (modo Manager).
 
 ---
 
@@ -58,9 +58,9 @@ Antes de preguntar, si `preferencias-dropshipping.json` ya existe: **no repitas 
 
 ---
 
-## Qué guardar (`preferencias-dropshipping.json`)
+## Qué guardar (`workspace/preferencias-dropshipping.json`)
 
-Solo datos del **negocio**. Nunca datos de clientes ni claves.
+Solo datos del **negocio**. Nunca datos de clientes ni claves. Lo guarda `/setup` (o la Skill, si no hay `/setup`); es lo que lee "Prepara mi tienda" para no volver a preguntar.
 
 ```json
 {

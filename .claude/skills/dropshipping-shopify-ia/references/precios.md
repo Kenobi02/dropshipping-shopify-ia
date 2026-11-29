@@ -35,6 +35,7 @@ Margen objetivo según el costo total (producto + envío):
 El margen es **después** de la comisión de cobro y **antes** de publicidad, devoluciones e impuestos.
 
 ## Uso
+Los ejemplos usan la ruta corta `scripts/precios.py`, relativa a la carpeta de la skill. Desde la raíz del kit es `.claude/skills/dropshipping-shopify-ia/scripts/precios.py`, y en Windows el comando suele ser `python` en vez de `python3`. Si no hay Python, aplica tú la fórmula de arriba: da el mismo resultado.
 ```
 python3 scripts/precios.py --costo 4.25                 # envío 15 por defecto
 python3 scripts/precios.py --costo 4.25 --envio 9.5     # envío real

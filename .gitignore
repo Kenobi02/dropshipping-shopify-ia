@@ -1,2 +1,15 @@
+# Material de trabajo del autor: no se publica
+LEEME-ANTES-DE-EDITAR.md
+_CONTRATO.md
+
+# Datos de cada usuario (se crean con /setup en su ordenador)
+.claude/setup-completado.json
+workspace/*
+!workspace/.gitkeep
+
+# Secretos y basura
+.env
+.env.*
 __pycache__/
 *.pyc
+*.zip

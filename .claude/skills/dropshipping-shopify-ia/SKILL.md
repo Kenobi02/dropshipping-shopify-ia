@@ -1,6 +1,6 @@
 ---
 name: dropshipping-shopify-ia
-description: Manager de tu tienda Shopify de dropshipping, con IA. Te ayuda a crear la tienda si no la tienes, prepara los productos importados con DSers (textos en español, precios que absorben el envío, borradores, colecciones, imágenes) y después te asiste a diario con mercados, descuentos y promociones, clientes y pedidos. Úsala cuando alguien quiera montar, preparar o gestionar una tienda de dropshipping en Shopify, revisar productos de DSers/AliExpress, crear mercados o descuentos, o preguntar por sus clientes y pedidos.
+description: Manager de tu tienda Shopify de dropshipping, con IA. Te ayuda a crear la tienda si no la tienes, prepara los productos importados con DSers (textos en español, precios que absorben el envío, borradores, colecciones, imágenes) y después te asiste a diario con mercados, descuentos y promociones, clientes y pedidos. Úsala cuando el usuario escriba "Prepara mi tienda" o quiera montar, preparar o gestionar una tienda de dropshipping en Shopify, revisar productos de DSers/AliExpress, crear mercados o descuentos, o preguntar por sus clientes y pedidos. La primera vez se instala con el comando /setup.
 ---
 
 # Manager de dropshipping en Shopify
@@ -12,9 +12,11 @@ Esta Skill actúa como el **manager de la tienda** del usuario. Tiene dos moment
 
 **Nunca publica productos por su cuenta**: quedan en borrador y el usuario revisa y publica. Los mercados que el usuario elige se crean; el principal queda activo si la tienda no tenía ninguno (hace falta al menos uno) y el resto en borrador. Acciones de dinero (reembolsos, cancelaciones) solo con orden explícita.
 
-Requisitos: conector de Shopify en Claude (obligatorio). Opcionales: conector de Higgsfield (imágenes con IA, de pago) y una cuenta gratuita de DSers.
+Requisitos: conector de Shopify en Claude (obligatorio). Opcionales: conector de Higgsfield (imágenes con IA, de pago), una cuenta gratuita de DSers y Python (solo para la calculadora; sin él se calcula a mano con la misma fórmula).
 
-Archivos de apoyo (léelos cuando el paso los pida, no antes):
+Cómo se usa: **`/setup`** (una vez: comprueba Shopify, hace el cuestionario y guarda el contexto) → el usuario escribe **"Prepara mi tienda"** (PARTE 1) → después trabaja con el Modo Manager (PARTE 2).
+
+Archivos de apoyo (léelos cuando el paso los pida, no antes). Las rutas `references/…` y `scripts/…` son relativas a la carpeta de esta skill (`.claude/skills/dropshipping-shopify-ia/`). Para ejecutar la calculadora desde la raíz del kit: `python .claude/skills/dropshipping-shopify-ia/scripts/precios.py …` (en Mac/Linux puede ser `python3`).
 - `references/cuestionario.md`: preguntas iniciales, opciones y qué guardar.
 - `references/mercados.md`: crear y editar mercados.
 - `references/descuentos.md`: descuentos y promociones.
@@ -42,31 +44,34 @@ Archivos de apoyo (léelos cuando el paso los pida, no antes):
 
 ---
 
-# PARTE 1 — Montar la tienda (primera vez)
+# PARTE 1 — Montar la tienda (después de `/setup`)
 
-## Paso 0a — Comprobar el conector de Shopify (siempre lo primero)
+## Paso 0 — Antes de empezar: ¿el kit está instalado?
+Este kit se instala con `/setup`: ese asistente comprueba el conector de Shopify, hace el cuestionario del negocio y guarda las respuestas. **Tú no repites ese trabajo.**
+
+1. **Si existe `.claude/setup-completado.json`** y `workspace/preferencias-dropshipping.json`: el kit está instalado. Lee las preferencias, resume en 3 líneas lo que sabes (tienda, mercados, envío estimado) y **no vuelvas a preguntar nada**. Pasa por el Paso 0a solo para comprobar que el conector sigue respondiendo, y sigue con la PARTE 1 (si el usuario dijo "Prepara mi tienda") o con la PARTE 2 (si ya preparó la tienda).
+2. **Si no existen y esta carpeta tiene el comando `/setup`** (`.claude/commands/setup.md`): no empieces a preparar nada. Dile en una línea que primero escriba **`/setup`** (comprueba Shopify y le hace unas preguntas sobre su negocio) y que después escriba "Prepara mi tienda".
+3. **Si no existen y no hay comando `/setup`** (la Skill está instalada suelta, por ejemplo en la app de Claude): haz tú el trabajo del instalador aquí mismo: Paso 0a y después el cuestionario (`references/cuestionario.md`, dos rondas). Guarda las respuestas en `preferencias-dropshipping.json` en la carpeta de trabajo (o en tu memoria si el entorno la ofrece).
+
+### Paso 0a — Comprobar el conector de Shopify
 Una Skill no puede instalar conectores; solo puede detectar si faltan y pedirlos.
-1. Comprueba si tienes las herramientas del conector de Shopify (por ejemplo `graphql_query` o `get-shop-info`). Si están, llama a `get-shop-info` para confirmar que responde.
+1. Comprueba si tienes las herramientas del conector de Shopify (por ejemplo `graphql_query` o `get-shop-info`; si aparecen como diferidas, cárgalas con la búsqueda de herramientas). Si están, llama a `get-shop-info` para confirmar que responde.
 2. **Si faltan o fallan:** no sigas con el resto y no inventes datos. Dile al usuario, en pocas líneas:
-   - Que esta Skill necesita el conector de Shopify en Claude y que **él debe activarlo y autorizarlo** con su cuenta (yo no puedo hacerlo por él).
-   - Dónde: en la configuración de **conectores** de Claude, busca **Shopify**, conéctalo y autoriza la tienda que quieres usar (el menú puede variar según la versión de la app).
-   - Que cuando lo tenga, vuelva a este chat y escriba "ya conecté Shopify".
+   - Que esto necesita el conector de Shopify en Claude y que **él debe activarlo y autorizarlo** con su cuenta (yo no puedo hacerlo por él).
+   - Dónde: en Claude Code escribe `/mcp` y autoriza **Shopify** si aparece; si no, en la configuración de **conectores** de Claude, busca **Shopify**, conéctalo y autoriza la tienda que quieres usar (el menú puede variar según la versión de la app).
+   - Que cuando lo tenga, vuelva a escribir `/setup` (o "ya conecté Shopify" si no hay `/setup`).
 3. Si tienes una herramienta para buscar o sugerir conectores, úsala para mostrarle la tarjeta de instalación del conector de Shopify en vez de solo explicarlo.
 4. Si el usuario aún no tiene tienda y solo quiere crearla, la herramienta de creación de tienda del conector es lo que se usa: sin conector no hay creación.
 
-## Paso 0 — Cuestionario del negocio
-Si `preferencias-dropshipping.json` ya existe en la carpeta de trabajo (o en tu memoria), **no repitas el cuestionario**: resume en 3 líneas lo que sabes y salta a la PARTE 2.
-
-Si no existe, lee `references/cuestionario.md` y haz **dos rondas**:
+### Cuestionario del negocio
+Lo hace `/setup` (o tú, en el caso 3 de arriba) con `references/cuestionario.md`, en **dos rondas**:
 
 - **Ronda 1 — La tienda:** *¿Ya tienes una tienda en Shopify?* (Sí / No, necesito ayuda para crearla / No lo sé). Si no la tiene, pregunta nombre (o propón opciones), nicho (con opciones) y estilo de marca.
 - **Ronda 2 — El negocio (todo junto):** **mercados** donde planea vender (Estados Unidos, Canadá, México, República Dominicana u Otros), moneda, **envío estimado**, utilidad mínima por venta, Higgsfield e idioma.
 
 Para el envío estimado explica esto al usuario: *"Muchos productos no tienen envío gratis a todos los países. Voy a poner precios que absorban unos 15 USD de envío. Revisa cuánto cuesta el envío real de cada producto en DSers y dime si alguno es distinto, para no vender por debajo del costo ni con un precio demasiado alto. Si un producto tiene envío gratis, dime y uso 0."*
 
-Para Higgsfield explica que **es de pago** (consume créditos; el costo se muestra antes de generar) y que si dice que no, las imágenes se quedan como las trae el proveedor (gratis). Ver `references/imagenes.md`.
-
-Guarda las respuestas en `preferencias-dropshipping.json` (solo datos del negocio; formato en `cuestionario.md`). Si responde "no sé" a algo, usa el valor por defecto y dilo.
+Para Higgsfield explica que **es de pago** (consume créditos; el costo se muestra antes de generar) y que si dice que no, las imágenes se quedan como las trae el proveedor (gratis). Ver `references/imagenes.md`. Si responde "no sé" a algo, usa el valor por defecto y dilo.
 
 ### Comprobar Higgsfield (solo si dijo que sí)
 Mira si tienes herramientas de Higgsfield disponibles y prueba la de saldo (`balance`).
@@ -95,7 +100,7 @@ Luego el usuario los importa con DSers (ver `references/dsers.md`).
 Lee `references/auditoria.md`. Consulta todos los productos (título, estado, variantes con precio y precio de comparación, opciones, medios, descripción). Presenta al usuario un resumen corto de lo que encontraste **antes** de editar.
 
 ## Paso 4 — Precios
-Lee `references/precios.md`. Para cada variante calcula el precio con `scripts/precios.py` pasando el costo de cada variante y el envío acordado (15 USD por defecto, o el real que indique el usuario). Aplica con `productVariantsBulkUpdate` y limpia `compareAtPrice`.
+Lee `references/precios.md`. Para cada variante calcula el precio con `scripts/precios.py` pasando el costo de cada variante y el envío acordado (15 USD por defecto, o el real que indique el usuario). Si no hay Python en el equipo (`/setup` lo anota), aplica tú la misma fórmula de `references/precios.md` y comprueba los ejemplos del documento antes de usarla. Aplica con `productVariantsBulkUpdate` y limpia `compareAtPrice`.
 Muestra una tabla: costo → precio → utilidad estimada. Avisa que la utilidad no incluye publicidad, devoluciones ni la comisión real de su pasarela.
 
 ## Paso 5 — Textos
